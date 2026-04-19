@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Users can read/write their own profile
+    match /users/{uid} {
+      allow read, write: if request.auth.uid == uid;
+
+      // Beneficiaries subcollection
+      match /beneficiaries/{docId} {
+        allow read, write: if request.auth.uid == uid;
+      }
+    }
+
+    // Transactions: readable by owner only
+    match /transactions/{txId} {
+      allow read: if request.auth.uid == resource.data.user_id;
+      allow write: if false; // Only Cloud Functions can write
+    }
+
+    // Fraud scores: readable by owner only
+    match /fraud_scores/{txId} {
+      allow read: if request.auth.uid == resource.data.user_id;
+      allow write: if false;
+    }
+
+    // Alerts: owner can read and dismiss
+    match /alerts/{alertId} {
+      allow read: if request.auth.uid == resource.data.user_id;
+      allow update: if request.auth.uid == resource.data.user_id
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['is_dismissed', 'is_read']);
+      allow write: if false;
+    }
+
+    // Cheque scans: owner can read their own
+    match /cheque_scans/{scanId} {
+      allow read: if request.auth.uid == resource.data.user_id;
+      allow write: if false;
+    }
+
+    // Merchant scores: anyone can read
+    match /merchant_scores/{name} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Spending personas: owner only
+    match /spending_personas/{uid} {
+      allow read, write: if request.auth.uid == uid;
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "dev": "npm run dev --prefix functions",
+    "backend": "npm run dev --prefix functions",
+    "frontend": "npm run dev --prefix Frontend"
+  },
+  "dependencies": {
+    "firebase": "^12.12.0"
+  }
+}
