@@ -1,8 +1,12 @@
 {
+  "name": "banking-guardian",
+  "version": "1.0.0",
   "scripts": {
     "dev": "npm run dev --prefix functions",
     "backend": "npm run dev --prefix functions",
-    "frontend": "npm run dev --prefix Frontend"
+    "frontend": "npm run dev --prefix Frontend",
+    "build": "cd Frontend && npm install && npm run build",
+    "vercel-build": "cd Frontend && npm install && npm run build"
   },
   "dependencies": {
     "firebase": "^12.12.0",

@@ -1,6 +1,7 @@
-// For local development with Firebase Functions emulator or real deployments
-const FUNCTIONS_BASE = "http://localhost:5001"; 
-// Change to actual URL when deployed, e.g., "https://us-central1-banking-guardian.cloudfunctions.net"
+// API Base URL - automatically uses Vercel API routes in production
+const FUNCTIONS_BASE = import.meta.env.PROD 
+  ? "/api"  // Vercel serverless functions
+  : "http://localhost:5001";  // Local development
 
 export async function ingestTransaction(uid, txData) {
   try {

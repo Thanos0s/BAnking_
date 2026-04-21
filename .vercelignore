@@ -1,0 +1,8 @@
+node_modules
+.git
+.env.local
+*.log
+.DS_Store
+functions/serviceAccountKey.json
+Frontend/node_modules
+functions/node_modules
