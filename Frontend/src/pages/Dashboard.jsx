@@ -2,37 +2,53 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TransactionCard from '../components/TransactionCard';
 import AIChatDrawer from '../components/AIChatDrawer';
-import { Activity, Zap } from 'lucide-react';
-import { db } from '../services/firebase';
-import { collection, query, orderBy, onSnapshot, limit } from 'firebase/firestore';
-import { ingestTransaction } from '../services/api';
+import { Activity, Zap, ShieldAlert, AlertTriangle } from 'lucide-react';
+import { ingestTransaction, getTransactionHistory } from '../services/api';
 
 const DEMO_USER_ID = "guardian_demo_user";
+
+// Animated container variants (21st.dev style spring staggered)
+const containerVariants = {
+  hidden: { opacity: 0 },
+  visible: { 
+    opacity: 1,
+    transition: { staggerChildren: 0.15, delayChildren: 0.1 }
+  }
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 40, scale: 0.95 },
+  visible: { 
+    opacity: 1, 
+    y: 0, 
+    scale: 1,
+    transition: { type: 'spring', stiffness: 120, damping: 14 }
+  }
+};
 
 export default function Dashboard() {
   const [transactions, setTransactions] = useState([]);
   const [selectedTx, setSelectedTx] = useState(null);
   const [isSimulating, setIsSimulating] = useState(false);
 
-  // Real-time Firestore Listener
   useEffect(() => {
-    const q = query(
-      collection(db, "transactions"),
-      orderBy("timestamp", "desc"),
-      limit(10)
-    );
+    let isMounted = true;
+    async function fetchLatest() {
+      try {
+        const data = await getTransactionHistory(DEMO_USER_ID, 10);
+        if (isMounted && data.success) {
+          const txs = (data.transactions || []).map(tx => ({
+            ...tx,
+            time: tx.timestamp ? new Date(tx.timestamp).toLocaleTimeString('en-US', { hour12: false }) : 'Just now'
+          }));
+          setTransactions(txs);
+        }
+      } catch (err) { console.error(err); }
+    }
 
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const txs = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data(),
-        // Convert Firestore timestamp to readable time string
-        time: doc.data().timestamp?.toDate().toLocaleTimeString('en-US', { hour12: false }) || 'Just now'
-      }));
-      setTransactions(txs);
-    });
-
-    return () => unsubscribe();
+    fetchLatest();
+    const interval = setInterval(fetchLatest, 5000);
+    return () => { isMounted = false; clearInterval(interval); };
   }, []);
 
   const handleSimulate = async () => {
@@ -59,41 +75,56 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="flex flex-col gap-12 mt-12 relative">
-      <header className="flex justify-between items-end border-b border-color-text-dark/20 pb-8 relative z-10">
+    <motion.div 
+      initial="hidden"
+      animate="visible"
+      variants={containerVariants}
+      className="flex flex-col gap-12 mt-12 relative"
+    >
+      <motion.header variants={itemVariants} className="flex justify-between items-end pb-8 relative z-10 border-b border-color-text-dark/10">
         <div>
-          <h2 className="text-color-text-dark text-sm uppercase tracking-[0.2em] mb-2 flex items-center gap-2">
+          <motion.div 
+            whileHover={{ x: 5 }}
+            className="text-color-text-dark text-sm uppercase tracking-[0.2em] mb-2 flex items-center gap-2 cursor-default"
+          >
             Global Liquidity
-          </h2>
-          <h1 className="font-serif text-7xl font-semibold tracking-tight text-white m-0 leading-none">
-            ₹24,091<span className="text-color-text-dark">.50</span>
-          </h1>
+          </motion.div>
+          <motion.h1 
+            initial={{ scale: 0.9 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 200 }}
+            className="font-serif text-6xl md:text-7xl font-bold tracking-tight text-white m-0 leading-none drop-shadow-2xl"
+          >
+            ₹24,091<span className="text-color-text-dark text-4xl hidden md:inline-block">.50</span>
+          </motion.h1>
         </div>
         <div className="flex gap-4">
-          <button 
+          <motion.button 
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             onClick={handleSimulate}
             disabled={isSimulating}
-            className="glass-panel px-6 py-3 rounded-lg flex items-center gap-3 border-color-amber/30 hover:border-color-amber/80 transition group disabled:opacity-50"
+            className="clay-btn px-6 py-3 flex items-center gap-3 group disabled:opacity-50"
           >
-             <Zap size={16} className={`${isSimulating ? 'animate-pulse' : ''} text-color-amber`} />
+             <Zap size={16} className={`${isSimulating ? 'animate-pulse' : 'group-hover:rotate-12 transition-transform'} text-color-amber`} />
              <span className="text-xs font-mono tracking-widest text-color-amber uppercase">
                {isSimulating ? 'Processing...' : 'Simulate Ingest'}
              </span>
-          </button>
-          <div className="glass-panel px-6 py-3 rounded-lg flex items-center gap-3">
-             <div className="w-2 h-2 rounded-full bg-color-amber animate-pulse border border-color-amber/50"></div>
-             <span className="text-xs font-mono tracking-widest text-color-amber uppercase">Node Connected</span>
+          </motion.button>
+          <div className="clay-panel px-6 py-3 flex items-center gap-3">
+             <div className="w-2 h-2 rounded-full bg-color-amber animate-pulse shadow-[0_0_8px_var(--color-amber)]"></div>
+             <span className="text-xs font-mono tracking-widest text-color-amber uppercase">Connected</span>
           </div>
         </div>
-      </header>
+      </motion.header>
       
-      <div className="grid grid-cols-12 gap-12 relative z-10">
-        <div className="col-span-8 flex flex-col gap-6">
-          <div className="flex justify-between items-center border-b border-color-text-dark/20 pb-2">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-8 relative z-10">
+        
+        {/* Left Column: Transactions */}
+        <motion.div variants={itemVariants} className="col-span-12 md:col-span-8 flex flex-col gap-6">
+          <div className="flex justify-between items-center px-2">
             <h3 className="text-color-text-dark text-xs font-mono uppercase tracking-widest flex items-center gap-2">
-              <Activity size={14} /> Live Telemetry
+              <Activity size={14} className="text-color-amber" /> Live Telemetry
             </h3>
-            <span className="text-[10px] uppercase font-mono text-color-text-dark">Auto-refresh: ON</span>
+            <span className="text-[10px] uppercase font-mono text-color-amber/80 bg-color-amber/10 px-2 py-1 rounded-full">Auto-refresh Active</span>
           </div>
           
           <div className="flex flex-col gap-4">
@@ -107,37 +138,46 @@ export default function Dashboard() {
               ))}
             </AnimatePresence>
           </div>
-        </div>
+        </motion.div>
         
-        <div className="col-span-4 flex flex-col gap-6">
-          <h3 className="text-color-text-dark text-xs font-mono uppercase tracking-widest border-b border-color-text-dark/20 pb-2">
-            Active Alerts
-          </h3>
-          <div className="glass-panel glow-crimson p-6 rounded-xl border-color-crimson/30 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-color-crimson blur-3xl opacity-20 pointer-events-none" />
-            <h4 className="text-color-crimson font-mono uppercase tracking-widest text-sm mb-3 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 bg-color-crimson rounded-full animate-ping" />
-              Breach Attempt
-            </h4>
-            <p className="text-sm font-mono text-color-text-light/80 mb-4">
-              Anomaly detected in recent geolocation data points targeting account vector alpha.
-            </p>
-            <button className="w-full py-2 border border-color-crimson text-color-crimson text-xs uppercase font-mono hover:bg-color-crimson/10 transition">
-              Lock Vector
-            </button>
+        {/* Right Column: Alerts & Insights */}
+        <motion.div variants={itemVariants} className="col-span-12 md:col-span-4 flex flex-col gap-6">
+          <div className="flex justify-between items-center px-2">
+            <h3 className="text-color-text-dark text-xs font-mono uppercase tracking-widest">
+              Active Alerts
+            </h3>
           </div>
 
-          <div className="glass-panel p-6 rounded-xl border-color-amber/30 mt-4 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-24 h-24 bg-color-amber blur-3xl opacity-10 pointer-events-none" />
-            <h4 className="text-color-amber font-mono uppercase tracking-widest text-sm mb-3">
-              Liquidity Drain Alert
+          <motion.div 
+            whileHover={{ y: -5, scale: 1.02 }}
+            className="clay-panel clay-panel-crimson p-6 relative overflow-hidden group cursor-pointer"
+          >
+            <div className="absolute -top-12 -right-12 w-32 h-32 bg-color-crimson rounded-full blur-[50px] opacity-20 group-hover:opacity-40 transition-opacity" />
+            <h4 className="text-color-crimson font-mono uppercase tracking-widest text-sm mb-3 flex items-center gap-2 font-bold">
+              <ShieldAlert size={16} /> Breach Attempt
             </h4>
-            <h1 className="font-serif text-3xl text-white mb-2">-₹4,200</h1>
-            <p className="text-[10px] font-mono text-color-text-dark">
-              Predicted shortfall across registered wallets by 0400 HRS.
+            <p className="text-sm font-mono text-color-text-light/80 mb-6 leading-relaxed">
+              Anomaly detected in recent geolocation data points targeting account vector alpha.
             </p>
-          </div>
-        </div>
+            <button className="clay-btn w-full py-3 text-color-crimson text-xs uppercase font-mono tracking-widest font-bold">
+              Lock Vector
+            </button>
+          </motion.div>
+
+          <motion.div 
+            whileHover={{ y: -5, scale: 1.02 }}
+            className="clay-panel clay-panel-amber p-6 mt-2 relative overflow-hidden group cursor-pointer"
+          >
+            <div className="absolute -bottom-12 -right-12 w-32 h-32 bg-color-amber rounded-full blur-[40px] opacity-10 group-hover:opacity-30 transition-opacity" />
+            <h4 className="text-color-amber font-mono uppercase tracking-widest text-sm mb-3 flex items-center gap-2 font-bold">
+              <AlertTriangle size={16} /> Liquidity Drain
+            </h4>
+            <h1 className="font-serif text-4xl text-white mb-2 drop-shadow-md">-₹4,200</h1>
+            <p className="text-[11px] font-mono text-color-text-dark leading-relaxed">
+              Predicted shortfall across registered wallets by 0400 HRS. Action required.
+            </p>
+          </motion.div>
+        </motion.div>
       </div>
 
       <AIChatDrawer 
@@ -145,6 +185,6 @@ export default function Dashboard() {
         isOpen={!!selectedTx} 
         onClose={() => setSelectedTx(null)} 
       />
-    </div>
+    </motion.div>
   )
 }

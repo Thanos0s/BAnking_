@@ -1,4 +1,3 @@
-// Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import { getAnalytics } from "firebase/analytics";
 import { getFirestore } from "firebase/firestore";
@@ -15,10 +14,23 @@ const firebaseConfig = {
   measurementId: "G-T8XXTB0H82"
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
-const db = getFirestore(app);
-const auth = getAuth(app);
+let app, analytics, db, auth;
+
+try {
+  // Initialize Firebase
+  app = initializeApp(firebaseConfig);
+  
+  // Analytics can fail if API is blocked/disabled
+  try { analytics = getAnalytics(app); } catch (e) { console.warn("Analytics disabled."); }
+  
+  // Firestore will fail if API is not enabled in project
+  try { db = getFirestore(app); } catch (e) { console.error("Firestore API disabled. Using Backend Mock Fallback."); }
+  
+  // Auth usually works even if Firestore is down
+  try { auth = getAuth(app); } catch (e) { console.error("Auth failed."); }
+
+} catch (err) {
+  console.error("Firebase initialization failed completely:", err);
+}
 
 export { db, auth, analytics };

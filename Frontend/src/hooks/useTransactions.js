@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
-import { db } from '../services/firebase';
-import { collection, query, where, orderBy, limit, onSnapshot } from 'firebase/firestore';
+import { getTransactionHistory } from '../services/api';
 
 const DEMO_USER_ID = 'guardian_demo_user';
 
 /**
- * useTransactions — real-time Firestore listener for the user's transactions.
+ * useTransactions — real-time polling for the user's transactions (Backend Fallback version).
  * Returns { transactions, loading, error }
  */
 export function useTransactions(maxCount = 20) {
@@ -14,33 +13,41 @@ export function useTransactions(maxCount = 20) {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const q = query(
-      collection(db, 'transactions'),
-      where('user_id', '==', DEMO_USER_ID),
-      orderBy('timestamp', 'desc'),
-      limit(maxCount)
-    );
+    let isMounted = true;
 
-    const unsub = onSnapshot(
-      q,
-      (snap) => {
-        const txs = snap.docs.map((doc) => ({
-          id: doc.id,
-          ...doc.data(),
-          time: doc.data().timestamp?.toDate().toLocaleTimeString('en-US', { hour12: false }) || 'Just now',
-          date: doc.data().timestamp?.toDate().toLocaleDateString('en-IN') || '—',
-        }));
-        setTransactions(txs);
-        setLoading(false);
-      },
-      (err) => {
-        console.error('useTransactions error:', err);
-        setError(err.message);
-        setLoading(false);
+    async function fetchTxs() {
+      try {
+        const data = await getTransactionHistory(DEMO_USER_ID, maxCount);
+        if (isMounted) {
+          if (data.success) {
+            const txs = (data.transactions || []).map((tx) => ({
+              ...tx,
+              // Backend preserves original data, we just format dates for UI
+              time: tx.timestamp ? new Date(tx.timestamp).toLocaleTimeString('en-US', { hour12: false }) : 'Just now',
+              date: tx.timestamp ? new Date(tx.timestamp).toLocaleDateString('en-IN') : '—',
+            }));
+            setTransactions(txs);
+          } else {
+            setError(data.error);
+          }
+          setLoading(false);
+        }
+      } catch (err) {
+        if (isMounted) {
+          console.error('useTransactions error:', err);
+          setError(err.message);
+          setLoading(false);
+        }
       }
-    );
+    }
 
-    return () => unsub();
+    fetchTxs();
+    const interval = setInterval(fetchTxs, 5000); // Poll every 5s for the demo
+
+    return () => {
+      isMounted = false;
+      clearInterval(interval);
+    };
   }, [maxCount]);
 
   return { transactions, loading, error };

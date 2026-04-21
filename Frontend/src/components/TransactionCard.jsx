@@ -2,9 +2,9 @@ import { motion } from 'framer-motion';
 import { Eye, ShieldAlert, CheckCircle2, ChevronRight } from 'lucide-react';
 
 export default function TransactionCard({ transaction, onWhy }) {
-  const isFraud = transaction.riskScore < 50;
-  const isSuspicious = transaction.riskScore >= 50 && transaction.riskScore < 80;
-  const isSafe = transaction.riskScore >= 80;
+  const isFraud = transaction.risk_score < 50;
+  const isSuspicious = transaction.risk_score >= 50 && transaction.risk_score < 80;
+  const isSafe = transaction.risk_score >= 80;
 
   return (
     <motion.div 
@@ -12,10 +12,10 @@ export default function TransactionCard({ transaction, onWhy }) {
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, scale: 0.95 }}
       transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      className={`relative p-5 glass-panel rounded-xl flex flex-col gap-4 overflow-hidden group ${
-        isFraud ? 'glow-crimson border-color-crimson/50' : 
-        isSuspicious ? 'border-color-amber/40 shadow-[0_0_15px_rgba(255,204,0,0.05)]' : 
-        'border-emerald-500/20'
+      className={`relative p-5 rounded-[24px] flex flex-col gap-4 overflow-hidden group border border-color-text-dark/10 ${
+        isFraud ? 'clay-panel-crimson bg-color-base' : 
+        isSuspicious ? 'clay-panel-amber bg-color-base' : 
+        'clay-panel bg-[#111111]'
       }`}
     >
       {/* Background ambient glow based on risk */}
@@ -51,7 +51,7 @@ export default function TransactionCard({ transaction, onWhy }) {
             <span className={`text-lg font-bold font-mono tracking-tighter ${
               isFraud ? 'text-color-crimson' : isSuspicious ? 'text-color-amber' : 'text-emerald-400'
             }`}>
-              {transaction.riskScore}
+              {transaction.risk_score}
             </span>
             <span className="text-xs uppercase tracking-widest text-color-text-light/60">
               / 100

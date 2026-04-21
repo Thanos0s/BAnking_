@@ -10,6 +10,11 @@
   --color-text-dark: #666666;
   --color-text-light: #e0e0e0;
 
+  /* Claymorphism Specific Colors */
+  --color-clay-bg: #111111;
+  --color-clay-highlight: rgba(255, 255, 255, 0.05);
+  --color-clay-shadow: rgba(0, 0, 0, 0.8);
+
   --font-serif: 'Cormorant Garamond', serif;
   --font-mono: 'Space Mono', monospace;
 }
@@ -41,6 +46,58 @@
     backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 204, 0, 0.1);
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  /* --- NEW: DARK CLAYMORPHISM TEXTURE --- */
+  .clay-panel {
+    background: var(--color-clay-bg);
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.02);
+    box-shadow: 
+      12px 12px 24px var(--color-clay-shadow), 
+      -8px -8px 24px rgba(255, 204, 0, 0.02),
+      inset 2px 2px 4px var(--color-clay-highlight),
+      inset -2px -2px 6px rgba(0, 0, 0, 0.6);
+    transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.3s ease;
+  }
+
+  .clay-panel:hover {
+    transform: translateY(-4px);
+  }
+
+  .clay-panel-amber {
+    box-shadow: 
+      12px 12px 24px var(--color-clay-shadow), 
+      -8px -8px 24px rgba(255, 204, 0, 0.08),
+      inset 2px 2px 4px rgba(255, 204, 0, 0.2),
+      inset -2px -2px 6px rgba(0, 0, 0, 0.8);
+  }
+
+  .clay-panel-crimson {
+    box-shadow: 
+      12px 12px 24px var(--color-clay-shadow), 
+      -8px -8px 24px rgba(255, 42, 42, 0.08),
+      inset 2px 2px 4px rgba(255, 42, 42, 0.2),
+      inset -2px -2px 6px rgba(0, 0, 0, 0.8);
+  }
+
+  /* Interactive Elements */
+  .clay-btn {
+    background: #1a1a1a;
+    border-radius: 12px;
+    box-shadow: 
+      4px 4px 8px var(--color-clay-shadow), 
+      -3px -3px 8px rgba(255, 255, 255, 0.02),
+      inset 1px 1px 2px var(--color-clay-highlight),
+      inset -1px -1px 2px rgba(0, 0, 0, 0.8);
+    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .clay-btn:active {
+    box-shadow: 
+      inset 4px 4px 8px rgba(0,0,0,0.8), 
+      inset -2px -2px 4px rgba(255,255,255,0.02);
+    transform: translateY(2px) scale(0.98);
   }
 
   .glow-amber {

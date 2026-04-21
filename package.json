@@ -5,6 +5,7 @@
     "frontend": "npm run dev --prefix Frontend"
   },
   "dependencies": {
-    "firebase": "^12.12.0"
+    "firebase": "^12.12.0",
+    "framer-motion": "^12.38.0"
   }
 }
