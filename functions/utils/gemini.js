@@ -271,6 +271,25 @@ Respond ONLY as JSON.
     const destinationMatch = userInput.match(/to\s+([a-zA-Z\s]+)/i);
     if (destinationMatch) intent.destination = destinationMatch[1].trim();
 
+    // Parse recipient name
+    const recipientMatch = userInput.match(/to\s+([A-Z][a-z]+)/);
+    if (recipientMatch) intent.recipient = recipientMatch[1];
+
+    // Parse confirmation
+    if (/(confirm|yes|proceed|do it|ok|yep)/i.test(userInput)) intent.is_confirmation = true;
+
+    console.log("Heuristic Result:", intent);
+    return intent;
+  }
+}$') || userInput.toLowerCase().includes('usd') || userInput.toLowerCase().includes('dollar')) intent.currency = 'USD';
+    else if (userInput.includes('£') || userInput.toLowerCase().includes('gbp') || userInput.toLowerCase().includes('pound')) intent.currency = 'GBP';
+    else if (userInput.includes('€') || userInput.toLowerCase().includes('eur') || userInput.toLowerCase().includes('euro')) intent.currency = 'EUR';
+    else if (userInput.includes('₹') || userInput.toLowerCase().includes('inr') || userInput.toLowerCase().includes('rupee')) intent.currency = 'INR';
+
+    // Parse destination
+    const destinationMatch = userInput.match(/to\s+([a-zA-Z\s]+)/i);
+    if (destinationMatch) intent.destination = destinationMatch[1].trim();
+
     // Parse confirmation
     if (/(confirm|yes|proceed|do it|ok|yep)/i.test(userInput)) intent.is_confirmation = true;
 
