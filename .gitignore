@@ -1,1 +1,13 @@
-node_modules
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+functions/.env
+functions/serviceAccountKey.json
+functions/serviceAccountKey*.json
+*.key.json
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
